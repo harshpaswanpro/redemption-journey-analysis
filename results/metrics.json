@@ -1,0 +1,22 @@
+{
+  "visits": 120000,
+  "redeemed_pct": 20.3,
+  "chose": 42304,
+  "completion_pct": 57.6,
+  "not_enough_share": 70,
+  "otp_new_pct": 22,
+  "otp_other_pct": 4,
+  "product_stock_pct": 7,
+  "first_fix": "Repair OTP on Android 8.2",
+  "first_sure_pct": 89,
+  "biggest_fix": "Show affordable rewards first",
+  "otp_gain": 583,
+  "otp_per_week": 583,
+  "otp_first_pct": 89,
+  "points_gain": 1045,
+  "points_per_week": 348,
+  "points_first_pct": 11,
+  "stock_gain": 201,
+  "stock_per_week": 100,
+  "stock_first_pct": 0
+}
