@@ -1,85 +1,50 @@
-# Redemption Journey Analysis
+# Three broken planks
 
-`SQL (CTE, window functions) · Python · Excel · Matplotlib`
+People pick a reward on a bank's page, and more than four in ten leave without it. What should one engineer repair first?
 
-Members open a bank's rewards page, choose something, and still leave without it. **Where does the journey break, and what should be fixed first?**
+**Short answer: the one-time code on Android version 8.2. It takes one week and brings back 583 rewards every four weeks. The biggest hole, rewards people cannot afford, comes second because it takes three weeks.**
 
-![Demo](assets/demo.gif)
+**[▶ Repair the bridge](https://harshpaswanpro.github.io/redemption-journey-analysis/)** · **[Read the backlog](BACKLOG.md)** · **[See all my projects](https://harshpaswanpro.github.io/)**
 
-*OTP failures by week. The new app version breaks away as soon as it is released.*
+[![People with golden bags cross a rope bridge over a green gorge](assets/bridge.jpg)](https://harshpaswanpro.github.io/redemption-journey-analysis/)
 
-> The data is simulated so that anyone can run the project and check the answer.
+Everyone on the bridge has chosen a reward. Three places are broken, and people turn back there. Choose the order of the repairs and see how many more rewards arrive in eight weeks.
+
+> The 120,000 visits are **simulated**, with one fault planted in an app release for the analysis to find.
 
 ## What I found
 
-- Only **57.6% of members who choose a reward actually get it**.
-- **Most losses happen because the reward was never affordable.** "Not enough points" explains 70% of them, and members only learn this at the end.
-- **One app version is broken.** OTP fails 22% of the time on Android 8.2, against 4% everywhere else.
-- **The biggest problem is not the first one to fix.** Showing affordable rewards first could add more redemptions (1,045 against 583 in four weeks), but the OTP repair gives more for each week of work (583 against 348).
-- That order holds in **89% of cases** when my guesses about effort and recovery are varied.
+42,304 visits reached the point of choosing, and 57.6% of them got the reward.
 
-## Results
+| Repair | Work | More rewards in four weeks | For each week of work |
+|---|---|---|---|
+| **Repair the one-time code** | 1 week | 583 | **583** |
+| Show affordable rewards first | 3 weeks | **1,045** | 348 |
+| Hide rewards that are sold out | 2 weeks | 201 | 100 |
 
-### Why do members leave empty-handed?
+- **70% of the losses have one reason:** not enough points, and the page says so only at the end.
+- **The code fails 22% of the time on version 8.2, and 4% on all others.** So the release is at fault.
+- **How sure is the order?** I varied my guesses 20,000 times. The code repair came first in 89% of them.
 
-![Why do members leave empty-handed?](assets/1_losses.png)
+## How it is built
 
-Every visit where a reward was chosen but not received. Each visit has one reason.
+| Path | What it does |
+|---|---|
+| `run.py` | Makes the visits, measures each step, ranks the repairs, tests the order |
+| `queries.sql` | The same funnel in SQL |
+| `BACKLOG.md` | User stories and acceptance criteria for the three repairs |
+| `results/` | The numbers, the Excel sheet and a sample of visits |
+| `web/` | The 3D gorge, written with three.js |
 
-### When did OTP start failing?
-
-![When did OTP start failing?](assets/2_otp.png)
-
-Other versions stayed flat, so the cause is in the 8.2 release and not in the OTP service.
-
-### What should be fixed first?
-
-![What should be fixed first?](assets/3_priority.png)
-
-The left chart shows size, the right chart shows value for effort. They give different answers.
-
-## How it works
-
-1. **Create visits.** 120,000 visits over 12 weeks, with one fault planted in an app release.
-2. **Find the losses in SQL.** `queries.sql` builds the funnel, ranks the reasons and compares app versions by week.
-3. **Size each fix.** The OTP gain comes from the data. The other two need a guess about how many members would choose something else.
-4. **Test the guesses.** The ranking is repeated 20,000 times with effort and recovery drawn from a low-to-high range.
-5. **Hand it over.** [BACKLOG.md](BACKLOG.md) has the user stories. `results/redemption_kpis.xlsx` is a dashboard with live formulas: change a yellow cell and the ranking updates.
-
-## Run it
-
-Needs Python 3.11 or newer. It takes about a minute.
-
-```bash
+```
 pip install -r requirements.txt
-python run.py            # rebuilds every chart and result
-python test_project.py   # runs the checks
+python run.py
+npm install && npm run build
 ```
 
-## Checks
+## Be careful
 
-- SQL results match pandas
-- Every chosen reward has exactly one outcome
-- Nobody redeems what they cannot afford
-- The planted OTP fault is found, and nothing is found when it is removed
-- The OTP estimate is right on a case worked out by hand
-- The Excel file has formulas and the right inputs
+- The weeks of work, and how many people would choose something else, are my guesses. I would ask the engineers first.
+- Some people look at rewards they cannot afford just for fun. Not each of them is a real loss.
 
-## Limits and assumptions
-
-- The data is simulated and says nothing about any real bank or programme.
-- Effort in weeks and the share of members recovered are my guesses. Engineers and a real test should replace them.
-- Some members look at rewards they cannot afford just to browse, so not all of those visits are true losses.
-
-## Files
-
-| File | What it holds |
-|---|---|
-| `run.py` | Data, analysis and charts |
-| `queries.sql` | The five SQL queries |
-| `workbook.py` | Builds the Excel dashboard |
-| `BACKLOG.md` | User stories and acceptance criteria |
-| `style.py` | Chart style |
-| `test_project.py` | Automated checks |
-| `assets/` | Charts and demo |
-| `results/` | Tables and `metrics.json`, the source of every number above |
+By Harsh Paswan.
